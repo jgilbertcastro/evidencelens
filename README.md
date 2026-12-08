@@ -2,6 +2,8 @@
 
 Auditor local de artículos científicos. Recibe una carpeta o ZIP, agrupa los artículos con sus suplementos y produce un dossier JSON por artículo, un resumen de la colección y un informe HTML que abre sin servidor.
 
+[Documento del proyecto: arquitectura, corrida y caso de fallo](PROJECT.md)
+
 ## Ejecutar
 
 Requiere Python 3.11+ y, para la inferencia, Ollama local con el modelo ya descargado. El nombre de modelo usado en nuestras pruebas fue **qwen3-coder:30b-a3b-q4_K_M**; usa uno compatible con tu equipo.
