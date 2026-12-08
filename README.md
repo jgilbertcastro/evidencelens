@@ -35,6 +35,8 @@ python -m pip install .
 
 Si pip dice que no encuentra `fastapi` o `uvicorn`, comprueba `python --version` y `python -m pip --version`. En Mac, el Python 3.9 que incluye Xcode no es compatible. Si el entorno se creó con esa versión, vuelve a crearlo con un Python compatible; actualizar pip no cambia el intérprete.
 
+Si una instalación anterior muestra el aviso `fontTools is required` al leer un PDF, ejecuta `python -m pip install .` desde la versión actual del proyecto. La instalación incluye FontTools para interpretar fuentes CFF incluidas en algunos PDF.
+
 ## CLI
 
 Inicia Ollama y comprueba los modelos instalados con `ollama list`. El modelo de la prueba del hackathon fue `qwen3-coder:30b-a3b-q4_K_M` en una RTX 3090. Si tu equipo no lo puede cargar, pasa el nombre de un modelo instalado compatible; el resultado puede variar.
