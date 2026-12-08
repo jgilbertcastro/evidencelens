@@ -1,55 +1,91 @@
 # EvidenceLens
 
-Auditor local de artículos científicos. Recibe una carpeta o ZIP, agrupa los artículos con sus suplementos y produce un dossier JSON por artículo, un resumen de la colección y un informe HTML que abre sin servidor.
+Auditor local de artículos científicos para el AI Robotix Hackathon. Revisa las afirmaciones con referencias a las fuentes y genera dossiers individuales, un resumen de colección y un informe HTML.
 
-[Documento del proyecto: arquitectura, corrida y caso de fallo](PROJECT.md)
+[Video de la demo (1:21, en español)](https://github.com/jgilbertcastro/evidencelens/releases/download/hackathon-demo/EvidenceLens-demo-Kaggle.mp4) · [Documento del proyecto y caso de fallo](PROJECT.md)
+
+| Quiero… | Uso |
+| --- | --- |
+| Cargar y explorar documentos individuales | [Navegador](#navegador) |
+| Auditar un ZIP o una carpeta como colección, agrupando artículos y anexos | [CLI: `evidencelens audit`](#cli) |
 
 ## Ejecutar
 
-Requiere Python 3.11+ y, para la inferencia, Ollama local con el modelo ya descargado. El nombre de modelo usado en nuestras pruebas fue **qwen3-coder:30b-a3b-q4_K_M**; usa uno compatible con tu equipo.
+Instala **Python 3.11 o superior**. Para inferencia necesitas Ollama y un modelo ya descargado. Node.js **20.9 o superior** se necesita solo para compilar la web, no para la CLI. Una vez instaladas las dependencias y descargado el modelo, la auditoría funciona sin internet.
 
-Primero ejecuta `python3 --version` (macOS/Linux) o `py -0p` (Windows). Usa un intérprete **Python 3.11 o superior** para crear el entorno. Estos son dos ejemplos para una instalación nueva:
+Desde la raíz del proyecto, crea y activa un entorno virtual con un intérprete compatible. Si `python3` o `python` apuntan a otra versión, usa el comando explícito de tu instalación.
 
-**macOS / Linux** (ejemplo con Python 3.14 instalado):
+**macOS / Linux** (ejemplo con Python 3.14):
 
-    python3.14 -m venv .venv
-    source .venv/bin/activate
+```sh
+python3.14 -m venv .venv
+source .venv/bin/activate
+python --version
+python -m pip install .
+```
 
-**Windows PowerShell** (ejemplo con Python 3.12 instalado):
+**Windows PowerShell** (ejemplo con Python 3.12):
 
-    py -3.12 -m venv .venv
-    .venv\Scripts\Activate.ps1
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python --version
+python -m pip install .
+```
 
-Si ya creaste `.venv` con Python 3.9, crea otro entorno con un Python compatible (por ejemplo, `.venv-py314`) y activa ese entorno. Actualizar pip dentro del entorno anterior no cambia la versión de Python. Si pip no encuentra la versión fijada de Uvicorn, comprueba `python --version` y `python -m pip --version` dentro del entorno activo.
+Si pip dice que no encuentra `fastapi` o `uvicorn`, comprueba `python --version` y `python -m pip --version`. En Mac, el Python 3.9 que incluye Xcode no es compatible. Si el entorno se creó con esa versión, vuelve a crearlo con un Python compatible; actualizar pip no cambia el intérprete.
 
-Instala y ejecuta:
+## CLI
 
-    python -m pip install .
-    evidencelens audit "ruta/de/coleccion.zip" --out "resultados/auditoria-01" --model qwen3-coder:30b-a3b-q4_K_M
+Inicia Ollama y comprueba los modelos instalados con `ollama list`. El modelo de la prueba del hackathon fue `qwen3-coder:30b-a3b-q4_K_M` en una RTX 3090. Si tu equipo no lo puede cargar, pasa el nombre de un modelo instalado compatible; el resultado puede variar.
 
-La salida debe ser nueva o estar vacía. Abre `informe.html` para leer los dossiers y sus citas. Si tienes una carpeta, pasa su ruta en lugar del ZIP. Cuando el agrupado sea ambiguo, pasa `--manifest archivo.json`. El manifiesto contiene un objeto `papers` con una lista de pares `article` (ruta relativa) y `support` (lista de rutas relativas). No incluyas el manifiesto de una colección restringida al publicar tu trabajo.
+```sh
+evidencelens audit "ruta/a/coleccion.zip" --out "resultados/auditoria-01" --model qwen3-coder:30b-a3b-q4_K_M
+```
 
-## Interfaz web
+Puedes pasar una carpeta en vez del ZIP. Elige una salida nueva o vacía. Ahí encontrarás:
 
-Para compilar el visor instala Node y ejecuta, desde la raíz:
+- `dossier-0001.json`, etc.: un dossier por artículo.
+- `collection.json`: índice y resumen de colección.
+- `informe.html`: visor de los resultados que abre sin servidor.
 
-    npm --prefix web ci
-    npm --prefix web run build
-    evidencelens serve --assets web/out --results resultados/web
+Para probar la instalación sin inferencia, reemplaza `--model …` por `--no-model`. Esa prueba no equivale a la auditoría con IA.
 
-Abre http://127.0.0.1:8000. La web importa y revisa documentos individuales; el comando `audit` es el flujo para obtener un dossier por artículo con sus respaldos. La compilación y la descarga inicial de dependencias o modelos pueden necesitar internet; el análisis usa el modelo local.
+Si el agrupamiento es ambiguo, pasa `--manifest archivo.json`. El manifiesto contiene un objeto `papers` con entradas `article` (ruta relativa del artículo) y `support` (lista de rutas relativas de los anexos). Mantenlo local si corresponde a una colección restringida.
+
+## Navegador
+
+Compila la interfaz Next.js y sírvela desde la raíz del proyecto con el entorno Python activo:
+
+```sh
+npm --prefix web ci
+npm --prefix web run build
+evidencelens serve --assets web/out --results resultados/web
+```
+
+Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para habilitar inferencia en la web, define `EVIDENCELENS_WEB_MODEL` con el nombre del modelo de Ollama **antes** de ejecutar `serve`: en macOS/Linux, `export EVIDENCELENS_WEB_MODEL="nombre-del-modelo"`; en PowerShell, `$env:EVIDENCELENS_WEB_MODEL = "nombre-del-modelo"`.
+
+El navegador permite explorar y revisar archivos individuales, incluidos los que selecciones desde un ZIP. Usa `audit` si necesitas agrupar cada artículo con sus respaldos y generar los dossiers de toda la colección.
+
+## Estructura del repositorio
+
+- [`src/evidencelens/`](src/evidencelens/): CLI, agrupamiento, extracción, inferencia local, API y generación de informes.
+- [`web/app/page.tsx`](web/app/page.tsx): coordina el estado y las acciones de la página.
+- [`web/app/components/`](web/app/components/): nueve componentes para carga, exploración del ZIP, documentos, afirmaciones, evidencia y confirmación de limpieza, entre otros.
+- [`web/app/types.ts`](web/app/types.ts) y [`web/app/format.ts`](web/app/format.ts): tipos y funciones de formato compartidas.
+- [`tests/`](tests/): pruebas del núcleo, extracción, informes y API.
 
 ## Qué comprueba y qué no
 
-- Localiza el pasaje original y las citas de respaldo por página, línea o rango de celdas; registra la huella del archivo.
-- El recálculo determinista cubre conteos explícitos de participantes cuando existe una tabla compatible de cohortes con una columna `count`. Una cita a una tabla por sí sola no implica reproducción.
-- Prioriza la trazabilidad; si falta un vínculo verificable, devuelve **Cannot be assessed**. En una prueba local con la colección del reto generó cinco dossiers y no completó un recálculo independiente. No es una puntuación oficial.
-- Muestrea texto y tablas; no hace OCR, no inspecciona todas las figuras, no ejecuta macros ni código suministrado. Registra estas limitaciones por separado.
-- Los hallazgos de colección se limitan a datos idénticos por huella y discrepancias numéricas comparables.
+Las referencias apuntan a páginas, líneas o rangos de celdas cuando se pueden ubicar en las fuentes. El recálculo determinista se limita a conteos de participantes en tablas compatibles. Una cita a una tabla no implica que se reprodujo el cálculo. El sistema muestrea texto y tablas, no hace OCR, no revisa exhaustivamente las figuras y no ejecuta código de los artículos.
+
+En la prueba de práctica: **5 dossiers en 30,6 s** (unos **6,1 s por artículo** con el modelo ya cargado), **USD 0 en APIs externas** y **ningún recálculo independiente completado**. Consulta el [documento del proyecto](PROJECT.md) para el entorno, el caso de fallo y el alcance de la medición.
 
 ## Pruebas
 
-    python -m pip install '.[test]'
-    python -m unittest discover -s tests -v
+```sh
+python -m pip install ".[test]"
+python -m unittest discover -s tests -v
+```
 
-El repositorio no incluye los artículos o datos de Kaggle, las auditorías generadas, los modelos ni credenciales.
+El repositorio no incluye material restringido del reto, los dossiers generados, modelos descargados ni credenciales.

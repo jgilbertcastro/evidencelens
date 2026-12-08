@@ -9,7 +9,14 @@ EvidenceLens convierte una colección de artículos y sus anexos en dossiers de 
 3. **Revisa las afirmaciones.** Ollama ejecuta el modelo local para proponer afirmaciones y fuentes. El programa valida las referencias contra el material extraído. Una referencia válida localiza la evidencia; por sí sola no prueba que el resultado sea reproducible.
 4. **Comprueba y reporta.** La comprobación determinista de esta versión se limita a conteos explícitos de participantes con tablas compatibles. Si no puede reconstruir el resultado, no lo marca como verificado. El sistema genera un dossier JSON por artículo, un informe HTML y un resumen de colección. Separa problemas documentados, información que haría falta y límites del análisis.
 
-La CLI `audit` es el flujo para auditar la colección completa. La interfaz web sirve para explorar documentos individuales. Consulta el [README](README.md) para instalar y ejecutar el proyecto.
+## Dos formas de uso
+
+- **Navegador:** carga y explora documentos individuales o selecciona archivos de un ZIP. La interfaz Next.js se exporta a archivos estáticos y la API Python la sirve en localhost.
+- **CLI:** `evidencelens audit` agrupa los artículos con sus anexos y genera un dossier JSON por artículo, `collection.json` e `informe.html`. Este fue el flujo usado en la corrida de práctica.
+
+El frontend está dividido en nueve componentes en [`web/app/components`](web/app/components/). [`page.tsx`](web/app/page.tsx) coordina el estado y las acciones de la pantalla. Los tipos y las funciones de formato se comparten entre componentes.
+
+Consulta el [README](README.md) para instalar y ejecutar ambos flujos. La [demo en español](https://github.com/jgilbertcastro/evidencelens/releases/download/hackathon-demo/EvidenceLens-demo-Kaggle.mp4), narrada por Jesús Gilbert, muestra el navegador y la consola.
 
 ## Corrida de práctica
 
