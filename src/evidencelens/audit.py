@@ -328,7 +328,8 @@ def audit_collection(incoming, out, model, manifest=None, progress=lambda *_:Non
             write_json(out/name,report)
             reports.append(report)
             indexes.append({"paper_id":paper.identifier,"dossier":name})
-        summary = {"schema_version":SCHEMA_VERSION,"paper_count":len(reports),"model":model,"dossiers":indexes,
+        summary = {"schema_version":SCHEMA_VERSION,"analysis_mode":"collection",
+                   "paper_count":len(reports),"model":model,"dossiers":indexes,
                    "reporting_gaps":warnings,"unassigned_files":sorted(set(unassigned)|set(unassigned_extra)),
                    "synthesis":finish_synthesis(synthesize(reports),reports),
                    "run":{"duration_seconds":round(perf_counter()-start,4),"external_api_calls":0,

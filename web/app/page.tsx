@@ -96,6 +96,18 @@ export default function Viewer() {
     } catch(error){setStatus(error instanceof Error?error.message:"Error al procesar.");}
     finally{setPending(false);}
   }
+  async function auditArchive() {
+    if(!archive||pending)return;
+    setPending(true);setStatus("Auditando la colección completa con el motor de la CLI…");
+    try {
+      const response=await fetch("/api/archives/"+encodeURIComponent(archive.archive)+"/audit",{method:"POST",
+        headers:{"X-EvidenceLens-Import":"1"}});
+      const result=await response.json();
+      if(!response.ok)throw new Error(typeof result.detail==="string"?result.detail:"No se pudo auditar el ZIP.");
+      await acceptRun(result.run,archive.archive);
+    } catch(error){setStatus(error instanceof Error?error.message:"Error al auditar el ZIP.");}
+    finally{setPending(false);}
+  }
   function chooseDirectory(list: FileList|null) {
     const all=Array.from(list??[]);
     if(!all.length)return;
@@ -139,8 +151,12 @@ export default function Viewer() {
     finally{setPending(false);}
   }
   const claims=dossier?.claims??[];
-  const gaps=dossier?.reporting_gaps??[];
-  const flagged=claims.filter(c=>c.verdict!=="Supported");
+  const gaps=[
+    ...(dossier?.reporting_gaps??[]).map(g=>typeof g==="string"?g:[g.claim_id,g.issue].filter(Boolean).join(" · ")),
+    ...(dossier?.processing_limitations??[]),
+    ...(dossier?.missing_information??[]).map(g=>[g.claim_id,g.needed].filter(Boolean).join(" · ")),
+  ];
+  const flagged=claims.filter(c=>c.verdict!=="Verified");
   const filtered=filter==="flagged"?flagged:claims;
   const claim=filtered.find(c=>c.id===active)??filtered[0];
   function chooseFile(picked:File) {
@@ -165,7 +181,7 @@ export default function Viewer() {
       {importOpen&&<ImportPanel file={file} folderInput={folderInput} archive={archive} pending={pending}
         folder={folder} selection={selection} onChooseFile={chooseFile} onChooseDirectory={chooseDirectory}
         onProcessInput={()=>void (folderInput?reviewDirectory():upload())}
-        setFolder={setFolder} onChangeSelection={changeSelection} onProcessSelection={()=>void processSelected()}/>}
+        setFolder={setFolder} onChangeSelection={changeSelection} onProcessSelection={()=>void processSelected()} onAuditArchive={()=>void auditArchive()}/>}
       {status&&<p className="status" role="status">{status}</p>}
       <div ref={workspace} className="review-head"><div><span className="eyebrow">02 / RESULTADOS</span><h2>Panel de revisión</h2></div>
         <div className="review-actions">

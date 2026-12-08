@@ -106,6 +106,7 @@ def dossier(folder, model=None, ollama="http://127.0.0.1:11434", *, document=Non
                     claim = {
                         "id": f"C{len(claims)+1}", "reported": count,
                         "verdict": "Cannot be assessed", "evidence": [],
+                        "verification": "deterministic_count",
                         "statement": line.strip(),
                         "claim_source": {**article_ref, loc_key: page_no, "line": line_no},
                     }

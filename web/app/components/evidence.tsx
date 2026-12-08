@@ -2,8 +2,10 @@ import type { Reference } from "../types";
 import { basename, location, number } from "../format";
 
 const labels:Record<string,[string,string]> = {
-  "Supported":["Respaldada","good"], "Partially supported":["Respaldo parcial","warn"],
-  "Not supported":["No respaldada","bad"], "Cannot be assessed":["No evaluable","neutral"]
+  "Verified":["Verificada","good"], "Contradicted":["Contradicha","bad"],
+  "Cannot be assessed":["No evaluable","neutral"],
+  "Supported":["Respaldo preliminar","warn"], "Partially supported":["Respaldo parcial","warn"],
+  "Not supported":["Discrepancia preliminar","warn"]
 };
 export function Badge({verdict}:{verdict:string}) {
   const [label,tone]=labels[verdict]??[verdict,"neutral"];

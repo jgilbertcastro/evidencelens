@@ -67,7 +67,7 @@ evidencelens serve --assets web/out --results resultados/web
 
 Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para habilitar inferencia en la web, define `EVIDENCELENS_WEB_MODEL` con el nombre del modelo de Ollama **antes** de ejecutar `serve`: en macOS/Linux, `export EVIDENCELENS_WEB_MODEL="nombre-del-modelo"`; en PowerShell, `$env:EVIDENCELENS_WEB_MODEL = "nombre-del-modelo"`.
 
-El navegador permite explorar y revisar archivos individuales, incluidos los que selecciones desde un ZIP. Usa `audit` si necesitas agrupar cada artículo con sus respaldos y generar los dossiers de toda la colección.
+Al abrir un ZIP, **Auditar ZIP completo** ejecuta el mismo motor que `evidencelens audit` y conserva la relación de cada artículo con sus anexos. Utiliza el mismo modelo y ZIP para una comparación justa. **Revisar selección** sigue tratando los archivos como documentos individuales. Las dos vistas distinguen respaldo preliminar, cotejo directo y recálculo; los resultados antiguos no se modifican.
 
 ## Estructura del repositorio
 

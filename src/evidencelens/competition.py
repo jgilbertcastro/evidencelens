@@ -60,35 +60,40 @@ def _short_claims(claims):
             "No se recuperaron afirmaciones con una cita localizable que permitan resumir el articulo.", ids)
 
 
+def adjudicate(claim, paper_id):
+    """Use one final-verdict policy in the browser and in collection audits."""
+    original = claim.get("verdict")
+    claim["preliminary_assessment"] = original
+    source = _location(claim.get("claim_source"))
+    evidence = [r for r in claim.get("evidence",[]) if _location(r)]
+    claim["evidence"] = evidence
+    numeric = claim.get("verification") == "deterministic_count" and claim.get("recalculated") is not None
+    direct = direct_table_match(claim) if source and evidence else None
+    if numeric and source and evidence:
+        claim["verdict"] = VERDICTS.get(original,"Cannot be assessed")
+        claim["verification_basis"] = "deterministic_recalculation"
+    elif direct:
+        claim["verdict"] = "Verified"
+        claim["verification_basis"] = "direct_table_match"
+        claim["direct_confirmation"] = direct
+    else:
+        claim["verdict"] = "Cannot be assessed"
+        if not source or not evidence:
+            claim["verification_basis"] = "insufficient_located_evidence"
+        elif original=="Not supported":
+            claim["verification_basis"] = "potential_conflict_needs_confirmation"
+        elif original in {"Supported","Partially supported"}:
+            claim["verification_basis"] = "reported_support_not_reproduced"
+        else:
+            claim["verification_basis"] = "insufficient_evidence"
+    claim["citation_paper_id"] = paper_id
+
+
 def finalize(report, unparsed):
     """Recognize matched table values without reporting them as reproduction."""
     claims = report["claims"]
     for claim in claims:
-        original = claim.get("verdict")
-        claim["preliminary_assessment"] = original
-        source = _location(claim.get("claim_source"))
-        evidence = [r for r in claim.get("evidence",[]) if _location(r)]
-        claim["evidence"] = evidence
-        numeric = claim.get("verification") == "deterministic_count" and claim.get("recalculated") is not None
-        direct = direct_table_match(claim) if source and evidence else None
-        if numeric and source and evidence:
-            claim["verdict"] = VERDICTS.get(original,"Cannot be assessed")
-            claim["verification_basis"] = "deterministic_recalculation"
-        elif direct:
-            claim["verdict"] = "Verified"
-            claim["verification_basis"] = "direct_table_match"
-            claim["direct_confirmation"] = direct
-        else:
-            claim["verdict"] = "Cannot be assessed"
-            if not source or not evidence:
-                claim["verification_basis"] = "insufficient_located_evidence"
-            elif original=="Not supported":
-                claim["verification_basis"] = "potential_conflict_needs_confirmation"
-            elif original in {"Supported","Partially supported"}:
-                claim["verification_basis"] = "reported_support_not_reproduced"
-            else:
-                claim["verification_basis"] = "insufficient_evidence"
-        claim["citation_paper_id"] = report["paper_id"]
+        adjudicate(claim, report["paper_id"])
     report["summary"],report["summary_claim_ids"] = _short_claims(claims)
     report["summary_sources"] = [c["claim_source"] for c in claims if c["id"] in report["summary_claim_ids"]]
     reproduced = [c["id"] for c in claims if c["verdict"] == "Verified"

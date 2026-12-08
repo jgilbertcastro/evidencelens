@@ -11,7 +11,7 @@ EvidenceLens convierte una colección de artículos y sus anexos en dossiers de 
 
 ## Dos formas de uso
 
-- **Navegador:** carga y explora documentos individuales o selecciona archivos de un ZIP. La interfaz Next.js se exporta a archivos estáticos y la API Python la sirve en localhost.
+- **Navegador:** permite revisar documentos individuales y auditar un ZIP completo con el mismo motor que la CLI. La interfaz Next.js se exporta a archivos estáticos y la API Python la sirve en localhost.
 - **CLI:** `evidencelens audit` agrupa los artículos con sus anexos y genera un dossier JSON por artículo, `collection.json` e `informe.html`. Este fue el flujo usado en la corrida de práctica.
 
 El frontend está dividido en nueve componentes en [`web/app/components`](web/app/components/). [`page.tsx`](web/app/page.tsx) coordina el estado y las acciones de la pantalla. Los tipos y las funciones de formato se comparten entre componentes.

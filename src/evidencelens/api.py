@@ -14,6 +14,10 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .engine import review, write_json
+from .audit import audit_collection
+from .competition import adjudicate
+from .report import write_report
+from .scan import DEFAULT_MODEL
 from .archive import inventory, extract_member, member_limit, MAX_SELECTED, ZIP_LIMIT, FILE_LIMIT
 from .formats import SUFFIXES
 from .folders import MAX_MANIFEST, unpack_folder
@@ -72,19 +76,44 @@ def make_app(results: Path, assets: Path) -> FastAPI:
 
     def review_named(collection, names, output):
         summary = review(collection, output, model=os.getenv("EVIDENCELENS_WEB_MODEL") or None)
+        summary["analysis_mode"] = "documents"
         for item in summary["dossiers"]:
-            original = names[item["paper_id"]]
-            item["paper_id"] = original
+            original = names.get(item["paper_id"]) if names else None
             path = output / item["dossier"]
             report = json.loads(path.read_text(encoding="utf-8"))
-            report["paper_id"] = original
+            if original:
+                item["paper_id"] = report["paper_id"] = original
             for claim in report["claims"]:
-                for ref in [claim["claim_source"], *claim["evidence"]]:
-                    if ref["file"].startswith("paper."):
-                        ref["file"] = original
+                if original:
+                    for ref in [claim["claim_source"], *claim["evidence"]]:
+                        if ref["file"].startswith("paper."):
+                            ref["file"] = original
+                adjudicate(claim, report["paper_id"])
             write_json(path, report)
         write_json(output / "collection.json", summary)
         return summary
+
+    @app.post("/api/archives/{archive}/audit")
+    async def audit_archive(request: Request, archive: str):
+        check_origin(request)
+        if exclusivity.locked():
+            raise HTTPException(409, "Ya hay una revisión en curso.")
+        async with exclusivity:
+            directory, _ = archive_manifest(archive)
+            incoming = directory / "original.zip"
+            if incoming.is_symlink() or not incoming.is_file():
+                raise HTTPException(404, "ZIP original todavía no disponible.")
+            run = uuid4().hex
+            output = import_root / run
+            model = os.getenv("EVIDENCELENS_WEB_MODEL") or DEFAULT_MODEL
+            try:
+                # Call the exact collection engine used by the CLI; no conversion to stand-alone files.
+                summary = await run_in_threadpool(audit_collection, incoming, output, model)
+                await run_in_threadpool(write_report, output)
+            except (ValueError, OSError) as exc:
+                await run_in_threadpool(shutil.rmtree, output, ignore_errors=True)
+                raise HTTPException(422, str(exc)) from None
+        return {"run": run, "paper_count": summary["paper_count"], "model": summary["model"]}
 
     @app.post("/api/folder/review")
     async def review_folder(request: Request):
@@ -222,8 +251,7 @@ def make_app(results: Path, assets: Path) -> FastAPI:
                 paper = collection_root / name
                 paper.mkdir()
                 (paper / ("paper" + ext)).write_bytes(content)
-                model = os.getenv("EVIDENCELENS_WEB_MODEL") or None
-                summary = await run_in_threadpool(review, collection_root, import_root / run, model=model)
+                summary = await run_in_threadpool(review_named, collection_root, None, import_root / run)
             return {"run": run, **summary}
 
     if assets.is_dir():
