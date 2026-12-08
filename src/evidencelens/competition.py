@@ -2,6 +2,7 @@
 from pathlib import PurePosixPath
 from collections import Counter
 import re
+from .direct_support import direct_table_match
 
 VERDICTS = {"Supported":"Verified", "Not supported":"Contradicted",
             "Partially supported":"Cannot be assessed", "Cannot be assessed":"Cannot be assessed"}
@@ -60,7 +61,7 @@ def _short_claims(claims):
 
 
 def finalize(report, unparsed):
-    """Maintain original observations; never convert textual support to reproduction."""
+    """Recognize matched table values without reporting them as reproduction."""
     claims = report["claims"]
     for claim in claims:
         original = claim.get("verdict")
@@ -69,9 +70,14 @@ def finalize(report, unparsed):
         evidence = [r for r in claim.get("evidence",[]) if _location(r)]
         claim["evidence"] = evidence
         numeric = claim.get("verification") == "deterministic_count" and claim.get("recalculated") is not None
+        direct = direct_table_match(claim) if source and evidence else None
         if numeric and source and evidence:
             claim["verdict"] = VERDICTS.get(original,"Cannot be assessed")
             claim["verification_basis"] = "deterministic_recalculation"
+        elif direct:
+            claim["verdict"] = "Verified"
+            claim["verification_basis"] = "direct_table_match"
+            claim["direct_confirmation"] = direct
         else:
             claim["verdict"] = "Cannot be assessed"
             if not source or not evidence:
@@ -85,7 +91,9 @@ def finalize(report, unparsed):
         claim["citation_paper_id"] = report["paper_id"]
     report["summary"],report["summary_claim_ids"] = _short_claims(claims)
     report["summary_sources"] = [c["claim_source"] for c in claims if c["id"] in report["summary_claim_ids"]]
-    verified = [c["id"] for c in claims if c["verdict"] == "Verified"]
+    reproduced = [c["id"] for c in claims if c["verdict"] == "Verified"
+                  and c["verification_basis"] == "deterministic_recalculation"]
+    directly_confirmed = [c["id"] for c in claims if c["verification_basis"] == "direct_table_match"]
     contradicted = [c["id"] for c in claims if c["verdict"] == "Contradicted"]
     pending = [c["id"] for c in claims if c["verdict"] == "Cannot be assessed"]
     tables = list(dict.fromkeys([p for p in report.get("support_files",[]) if _suffix(p) in DATA]+
@@ -95,7 +103,8 @@ def finalize(report, unparsed):
     report["data_and_code_check"] = {
         "data_files":[{"file":p,"status":"not_parsed" if p in unparsed else "inventoried"} for p in tables],
         "code_files":[{"file":p,"status":"not_run","reason":"El codigo suministrado no se ejecuta automaticamente."} for p in code],
-        "reproduced_claim_ids":verified, "recalculation_mismatch_ids":contradicted,
+        "reproduced_claim_ids":reproduced, "directly_confirmed_claim_ids":directly_confirmed,
+        "recalculation_mismatch_ids":contradicted,
         "claims_with_supplementary_table_rows":observed,
         "not_assessed_claim_ids":pending,
         "code_status":"not_run" if code else "not_detected",
@@ -122,7 +131,11 @@ def finish_synthesis(summary, reports):
     coverage = summary["coverage"]
     tally = Counter(c["verdict"] for d in reports for c in d["claims"])
     coverage["verdict_counts"] = {v:tally[v] for v in ("Verified","Contradicted","Cannot be assessed")}
-    summary["overview"] = (f"{len(reports)} dossiers. {tally['Verified']} afirmaciones verificadas por recalculo, "
+    direct = sum(c.get("verification_basis") == "direct_table_match" for d in reports for c in d["claims"])
+    coverage["direct_table_matches"] = direct
+    coverage["verified_recalculations"] = tally["Verified"] - direct
+    summary["overview"] = (f"{len(reports)} dossiers. {tally['Verified']} afirmaciones verificadas "
+                           f"({direct} por cotejo directo, {tally['Verified'] - direct} por recálculo), "
                            f"{tally['Contradicted']} contradicciones comprobadas y {tally['Cannot be assessed']} no evaluables. "
                            "La busqueda de datos compartidos solo compara huellas identicas y las discrepancias se limitan a calculos comparables.")
     return summary

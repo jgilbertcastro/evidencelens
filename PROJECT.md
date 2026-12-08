@@ -7,7 +7,7 @@ EvidenceLens convierte una colección de artículos y sus anexos en dossiers de 
 1. **Organiza la colección.** La CLI recibe un ZIP o una carpeta y asocia cada artículo con sus archivos de respaldo. Si el agrupamiento es ambiguo, se puede declarar con un manifiesto.
 2. **Extrae e indexa las fuentes.** Conserva la página del PDF, la línea de un CSV o la hoja y el rango de celdas de una planilla cuando están disponibles. Registra la huella de los archivos para identificar fuentes idénticas.
 3. **Revisa las afirmaciones.** Ollama ejecuta el modelo local para proponer afirmaciones y fuentes. El programa valida las referencias contra el material extraído. Una referencia válida localiza la evidencia; por sí sola no prueba que el resultado sea reproducible.
-4. **Comprueba y reporta.** La comprobación determinista de esta versión se limita a conteos explícitos de participantes con tablas compatibles. Si no puede reconstruir el resultado, no lo marca como verificado. El sistema genera un dossier JSON por artículo, un informe HTML y un resumen de colección. Separa problemas documentados, información que haría falta y límites del análisis.
+4. **Comprueba y reporta.** El cotejo directo puede confirmar una cifra declarada cuando corresponde a una celda localizada y coinciden la medida, el alcance y la unidad. Se reporta aparte del recálculo determinista, que se limita a conteos explícitos de participantes en tablas compatibles. El modelo por sí solo no convierte un indicio en verificación. El sistema genera un dossier JSON por artículo, un informe HTML y un resumen de colección. Separa problemas documentados, información que haría falta y límites del análisis.
 
 ## Dos formas de uso
 
@@ -18,7 +18,7 @@ El frontend está dividido en nueve componentes en [`web/app/components`](web/ap
 
 Consulta el [README](README.md) para instalar y ejecutar ambos flujos. La [demo en español](https://github.com/jgilbertcastro/evidencelens/releases/download/hackathon-demo/EvidenceLens-demo-Kaggle.mp4), narrada por Jesús Gilbert, muestra el navegador y la consola.
 
-## Corrida de práctica
+## Corrida de práctica (antes de incorporar el cotejo directo)
 
 - **Entorno:** Windows, NVIDIA RTX 3090 de 24 GB, Ollama local, `qwen3-coder:30b-a3b-q4_K_M`.
 - **Entrada:** colección de práctica oficial del reto, sin manifiesto manual, sin recuperación de evidencia externa. Los archivos del reto y los reportes generados no se distribuyen aquí.

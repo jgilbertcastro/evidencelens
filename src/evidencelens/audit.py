@@ -69,21 +69,27 @@ def table_blocks(path, root):
     if path.stat().st_size > member_limit(path.name):
         raise ValueError("Tabla supera el límite de lectura.")
     ref = source(path, root)
-    def excerpt(header, row):
-        return " | ".join(f"{h} = {value}" for h, value in zip(header, row)
-                          if value is not None and str(value).strip())[:680]
+    def row_details(header, row, *, complete, address=None):
+        fields = [{"label":str(label or "").strip(), "value":str(value).strip(), "column":col,
+                   **({"address":address(col)} if address else {})}
+                  for col, (label, value) in enumerate(zip(header, row), 1)
+                  if value is not None and str(value).strip()]
+        text = " | ".join(f"{field['label']} = {field['value']}" for field in fields)
+        if not complete or not all(field["label"] for field in fields) or len(text) > 680:
+            fields = []
+        return text[:680], fields
     if path.suffix.lower() == ".csv":
         with path.open(encoding="utf-8-sig", newline="") as handle:
             rows = csv.reader(handle)
-            head = next(rows, [])[:16]
+            head = next(rows, [])
             for _ in range(180):
                 start = rows.line_num + 1
                 row = next(rows, None)
                 if row is None:
                     break
-                text = excerpt(head, row[:16])
+                text, fields = row_details(head[:16], row[:16], complete=len(row) <= len(head) <= 16)
                 if text:
-                    yield {**ref, "line":start, "line_end":rows.line_num,
+                    yield {**ref, "line":start, "line_end":rows.line_num, "table_fields":fields,
                            "role":"support", "table_anchor":True, "excerpt":text}
         return
     from openpyxl import load_workbook
@@ -96,10 +102,10 @@ def table_blocks(path, root):
                                    max_col=min(sheet.max_column or 16, 16), values_only=True)
             head = next(rows, ())
             for i, row in enumerate(rows, 2):
-                labels = [h if h is not None else get_column_letter(c) for c,h in enumerate(head,1)]
-                text = excerpt(labels, row)
+                text, fields = row_details(head, row, complete=bool(sheet.max_column and sheet.max_column <= 16),
+                                           address=lambda col: f"{get_column_letter(col)}{i}")
                 if text:
-                    yield {**ref, "sheet":tab, "sheet_name":sheet.title, "row":i,
+                    yield {**ref, "sheet":tab, "sheet_name":sheet.title, "row":i, "table_fields":fields,
                            "cell_range":f"A{i}:{get_column_letter(len(row))}{i}",
                            "role":"support", "table_anchor":True, "excerpt":text}
     finally:

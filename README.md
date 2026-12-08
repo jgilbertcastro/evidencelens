@@ -79,9 +79,9 @@ El navegador permite explorar y revisar archivos individuales, incluidos los que
 
 ## Qué comprueba y qué no
 
-Las referencias apuntan a páginas, líneas o rangos de celdas cuando se pueden ubicar en las fuentes. El recálculo determinista se limita a conteos de participantes en tablas compatibles. Una cita a una tabla no implica que se reprodujo el cálculo. El sistema muestrea texto y tablas, no hace OCR, no revisa exhaustivamente las figuras y no ejecuta código de los artículos.
+Las referencias apuntan a páginas, líneas o rangos de celdas cuando se pueden ubicar en las fuentes. Una cifra puede quedar verificada por cotejo directo cuando coincide en una celda localizada con la medida, el alcance y la unidad de la afirmación. El dossier lo distingue del recálculo, que se limita a conteos de participantes en tablas compatibles. La coincidencia de un número por sí sola no basta. El sistema muestrea texto y tablas, no hace OCR, no revisa exhaustivamente las figuras y no ejecuta código de los artículos.
 
-En la prueba de práctica: **5 dossiers en 30,6 s** (unos **6,1 s por artículo** con el modelo ya cargado), **USD 0 en APIs externas** y **ningún recálculo independiente completado**. Consulta el [documento del proyecto](PROJECT.md) para el entorno, el caso de fallo y el alcance de la medición.
+En la prueba de práctica anterior a este ajuste: **5 dossiers en 30,6 s** (unos **6,1 s por artículo** con el modelo ya cargado), **USD 0 en APIs externas** y **ningún recálculo independiente completado**. Consulta el [documento del proyecto](PROJECT.md) para el entorno, el caso de fallo y el alcance de la medición.
 
 ## Pruebas
 

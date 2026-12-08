@@ -53,7 +53,8 @@ def reference(ref, excerpt=None):
         (("page", "Página"), ("sheet", "Hoja"), ("section", "Sección"), ("line", "Línea")) if ref.get(key) is not None)
     parts = ['<div class="reference"><p><b>' + safe(ref.get("file")) + "</b></p>"]
     details = [f"{label}: {ref[key]}" for key,label in
-               (("sheet_name", "Pestaña"), ("cell_range", "Rango"), ("line_end", "Hasta línea"))
+               (("sheet_name", "Pestaña"), ("cell_range", "Rango"), ("address", "Celda"),
+                ("column", "Columna"), ("line_end", "Hasta línea"))
                if ref.get(key) is not None and (key != "line_end" or ref.get("line") != ref.get(key))]
     if details:
         position = " ? ".join(filter(None,[position,*details]))
@@ -76,6 +77,8 @@ def finding(claim):
     status, tone = (VERDICTS | rubric).get(claim.get("verdict"), (claim.get("verdict", "Sin veredicto"), "neutral"))
     parts = [f'<article class="claim"><span class="badge {tone}">{safe(status)}</span><h3>{safe(claim.get("id"))} · {safe(claim.get("statement"))}</h3>']
     label = "Verificación numérica" if claim.get("verification") == "deterministic_count" else "Evaluación textual del modelo; no es un recálculo" if claim.get("verification") == "model_judgment" else ""
+    if claim.get("verification_basis") == "direct_table_match":
+        label = "Respaldo directo: la cifra coincide con la fuente; no se recalculó."
     if label:
         parts.append('<p class="muted">'+safe(label)+'</p>')
     if claim.get("reported") is not None:
@@ -102,6 +105,9 @@ def finding(claim):
              "supplementary_table":"Con fila de tabla suplementaria; no implica recálculo"}.get(claim.get("evidence_scope"))
     if scope:
         parts.append('<p class="muted">' + safe(scope) + '</p>')
+    direct = claim.get("direct_confirmation")
+    if direct:
+        parts.append(reference(direct))
     evidence = claim.get("evidence", [])
     parts.extend(reference(ref) for ref in evidence)
     if not evidence:
@@ -196,8 +202,8 @@ def write_report(directory):
                 if check:
                     f.write('<h4>Comprobación de datos y código</h4><p>'+safe(check["scope"])+'</p>')
                     f.write('<ul>')
-                    for label,key in (("Recalculadas verificadas","reproduced_claim_ids"),("Recalculos con discrepancia","recalculation_mismatch_ids"),("Con citas a tablas","claims_with_supplementary_table_rows"),("No evaluables","not_assessed_claim_ids")):
-                        f.write('<li>'+safe(label)+': '+safe(", ".join(check[key]) or "Ninguna")+'</li>')
+                    for label,key in (("Confirmadas por cotejo directo","directly_confirmed_claim_ids"),("Recalculadas verificadas","reproduced_claim_ids"),("Recalculos con discrepancia","recalculation_mismatch_ids"),("Con citas a tablas","claims_with_supplementary_table_rows"),("No evaluables","not_assessed_claim_ids")):
+                        f.write('<li>'+safe(label)+': '+safe(", ".join(check.get(key, [])) or "Ninguna")+'</li>')
                     for file in check["data_files"]:
                         state = "Inventariado" if file["status"] == "inventoried" else "No se pudo analizar este formato"
                         f.write('<li>'+safe(file["file"])+': '+safe(state)+'</li>')
