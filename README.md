@@ -57,15 +57,36 @@ Si el agrupamiento es ambiguo, pasa `--manifest archivo.json`. El manifiesto con
 
 ## Navegador
 
-Compila la interfaz Next.js y sírvela desde la raíz del proyecto con el entorno Python activo:
+Compila la interfaz Next.js desde la raíz del proyecto con el entorno Python activo:
 
 ```sh
 npm --prefix web ci
 npm --prefix web run build
+```
+
+### Configurar el modelo de Ollama
+
+Inicia Ollama y ejecuta `ollama list` para confirmar que tienes el modelo. Si no aparece, descárgalo una vez con `ollama pull qwen3-coder:30b-a3b-q4_K_M`.
+
+Define `EVIDENCELENS_WEB_MODEL` y arranca el servidor **desde la misma terminal**:
+
+**macOS / Linux**
+
+```sh
+export EVIDENCELENS_WEB_MODEL="qwen3-coder:30b-a3b-q4_K_M"
 evidencelens serve --assets web/out --results resultados/web
 ```
 
-Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para habilitar inferencia en la web, define `EVIDENCELENS_WEB_MODEL` con el nombre del modelo de Ollama **antes** de ejecutar `serve`: en macOS/Linux, `export EVIDENCELENS_WEB_MODEL="nombre-del-modelo"`; en PowerShell, `$env:EVIDENCELENS_WEB_MODEL = "nombre-del-modelo"`.
+**Windows PowerShell**
+
+```powershell
+$env:EVIDENCELENS_WEB_MODEL = "qwen3-coder:30b-a3b-q4_K_M"
+evidencelens serve --assets web/out --results resultados/web
+```
+
+Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Si el servidor ya estaba abierto, detenlo y vuelve a iniciarlo después de definir la variable. Repite la asignación si abres otra terminal; no necesitas crear un archivo `.env`.
+
+Sin la variable, **Revisar selección** funciona sin inferencia; **Auditar ZIP completo** usa Qwen3-Coder por defecto. En la CLI, puedes elegir explícitamente el modelo con `--model`, como en el ejemplo anterior.
 
 Al abrir un ZIP, **Auditar ZIP completo** ejecuta el mismo motor que `evidencelens audit` y conserva la relación de cada artículo con sus anexos. Utiliza el mismo modelo y ZIP para una comparación justa. **Revisar selección** sigue tratando los archivos como documentos individuales. Las dos vistas distinguen respaldo preliminar, cotejo directo y recálculo; los resultados antiguos no se modifican.
 
