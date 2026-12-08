@@ -1,0 +1,1 @@
+{"name":"evidencelens-web","private":true,"scripts":{"build":"next build","dev":"next dev"},"dependencies":{"next":"16.5.0","react":"19.2.9","react-dom":"19.2.9"},"devDependencies":{"@types/node":"22","@types/react":"19","@types/react-dom":"19","typescript":"5.9.3"}}
