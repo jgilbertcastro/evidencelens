@@ -8,9 +8,21 @@ Auditor local de artículos científicos. Recibe una carpeta o ZIP, agrupa los a
 
 Requiere Python 3.11+ y, para la inferencia, Ollama local con el modelo ya descargado. El nombre de modelo usado en nuestras pruebas fue **qwen3-coder:30b-a3b-q4_K_M**; usa uno compatible con tu equipo.
 
-    python -m venv .venv
+Primero ejecuta `python3 --version` (macOS/Linux) o `py -0p` (Windows). Usa un intérprete **Python 3.11 o superior** para crear el entorno. Estos son dos ejemplos para una instalación nueva:
 
-Activa el entorno: en macOS/Linux, `source .venv/bin/activate`; en PowerShell, `.venv\Scripts\Activate.ps1`. Luego:
+**macOS / Linux** (ejemplo con Python 3.14 instalado):
+
+    python3.14 -m venv .venv
+    source .venv/bin/activate
+
+**Windows PowerShell** (ejemplo con Python 3.12 instalado):
+
+    py -3.12 -m venv .venv
+    .venv\Scripts\Activate.ps1
+
+Si ya creaste `.venv` con Python 3.9, crea otro entorno con un Python compatible (por ejemplo, `.venv-py314`) y activa ese entorno. Actualizar pip dentro del entorno anterior no cambia la versión de Python. Si pip no encuentra la versión fijada de Uvicorn, comprueba `python --version` y `python -m pip --version` dentro del entorno activo.
+
+Instala y ejecuta:
 
     python -m pip install .
     evidencelens audit "ruta/de/coleccion.zip" --out "resultados/auditoria-01" --model qwen3-coder:30b-a3b-q4_K_M
