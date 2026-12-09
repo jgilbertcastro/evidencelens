@@ -16,7 +16,7 @@ EvidenceLens convierte una colección de artículos y sus anexos en dossiers de 
 
 El frontend está dividido en nueve componentes en [`web/app/components`](web/app/components/). [`page.tsx`](web/app/page.tsx) coordina el estado y las acciones de la pantalla. Los tipos y las funciones de formato se comparten entre componentes.
 
-Consulta el [README](README.md) para instalar y ejecutar ambos flujos. La [demo en español](https://github.com/jgilbertcastro/evidencelens/releases/download/hackathon-demo/EvidenceLens-demo-Kaggle.mp4), narrada por Jesús Gilbert, muestra el navegador y la consola.
+Consulta el [README](README.md) para instalar y ejecutar ambos flujos.
 
 ## Corrida de práctica (antes de incorporar el cotejo directo)
 

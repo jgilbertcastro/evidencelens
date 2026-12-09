@@ -2,7 +2,7 @@
 
 Auditor local de artículos científicos para el AI Robotix Hackathon. Revisa las afirmaciones con referencias a las fuentes y genera dossiers individuales, un resumen de colección y un informe HTML.
 
-[Video de la demo (1:21, en español)](https://github.com/jgilbertcastro/evidencelens/releases/download/hackathon-demo/EvidenceLens-demo-Kaggle.mp4) · [Documento del proyecto y caso de fallo](PROJECT.md)
+[Documento del proyecto y caso de fallo](PROJECT.md)
 
 | Quiero… | Uso |
 | --- | --- |
